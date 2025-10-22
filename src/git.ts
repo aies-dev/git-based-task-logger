@@ -1,4 +1,4 @@
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 import { GitCommit, CommitStats, DateRange } from './types';
 
 /**
@@ -10,12 +10,16 @@ import { GitCommit, CommitStats, DateRange } from './types';
 export function getCommits(repoPath: string, dateRange: DateRange): GitCommit[] {
   try {
     // Format: hash|author|date|subject
-    const format = '--pretty=format:%H|%an|%aI|%s';
-    const since = `--since="${dateRange.from.toISOString()}"`;
-    const until = `--until="${dateRange.to.toISOString()}"`;
+    const args = [
+      '-C',
+      repoPath,
+      'log',
+      '--pretty=format:%H|%an|%aI|%s',
+      `--since=${dateRange.from.toISOString()}`,
+      `--until=${dateRange.to.toISOString()}`
+    ];
 
-    const command = `git -C "${repoPath}" log ${format} ${since} ${until}`;
-    const output = execSync(command, { encoding: 'utf-8' });
+    const output = execFileSync('git', args, { encoding: 'utf-8' });
 
     if (!output.trim()) {
       return [];
@@ -56,8 +60,8 @@ export function getCommits(repoPath: string, dateRange: DateRange): GitCommit[] 
  */
 function getCommitStats(repoPath: string, hash: string): CommitStats {
   try {
-    const command = `git -C "${repoPath}" show --stat --format="" ${hash}`;
-    const output = execSync(command, { encoding: 'utf-8' });
+    const args = ['-C', repoPath, 'show', '--stat', '--format=', hash];
+    const output = execFileSync('git', args, { encoding: 'utf-8' });
 
     // Parse the summary line like: "3 files changed, 45 insertions(+), 12 deletions(-)"
     const match = output.match(/(\d+)\s+files?\s+changed(?:,\s+(\d+)\s+insertions?\(\+\))?(?:,\s+(\d+)\s+deletions?\(-\))?/);
@@ -91,7 +95,7 @@ function getCommitStats(repoPath: string, hash: string): CommitStats {
  */
 export function isGitRepository(repoPath: string): boolean {
   try {
-    execSync(`git -C "${repoPath}" rev-parse --git-dir`, {
+    execFileSync('git', ['-C', repoPath, 'rev-parse', '--git-dir'], {
       encoding: 'utf-8',
       stdio: 'pipe'
     });
@@ -108,7 +112,7 @@ export function isGitRepository(repoPath: string): boolean {
  */
 export function getCurrentAuthor(repoPath: string): string | undefined {
   try {
-    const author = execSync(`git -C "${repoPath}" config user.name`, {
+    const author = execFileSync('git', ['-C', repoPath, 'config', 'user.name'], {
       encoding: 'utf-8',
     }).trim();
     return author || undefined;
