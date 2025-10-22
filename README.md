@@ -61,21 +61,32 @@ npm run dev -- --from 2025-01-01 --to 2025-01-31
 npm run dev -- --today --ai-summary
 
 # 特定のAIプロバイダーを指定
+npm run dev -- --ai-summary --ai-provider claude
+npm run dev -- --ai-summary --ai-provider codex
+npm run dev -- --ai-summary --ai-provider gemini
 npm run dev -- --ai-summary --ai-provider anthropic
 npm run dev -- --ai-summary --ai-provider openai
 npm run dev -- --ai-summary --ai-provider ollama
-
-# API キーは環境変数で指定
-export ANTHROPIC_API_KEY=sk-ant-...
-export OPENAI_API_KEY=sk-...
-npm run dev -- --ai-summary
 ```
 
 **対応AIプロバイダー:**
-- **Claude Code (MCP)**: Claude Code実行時のみ利用可能（APIキー不要）
-- **Anthropic API**: 高品質な要約（要APIキー）
-- **OpenAI API**: 安定した要約（要APIキー）
+
+**CLIツール（APIキー不要、最優先）:**
+- **Claude CLI**: `claude` コマンドがインストール済みの場合
+- **Codex CLI**: `codex` コマンドがインストール済みの場合
+- **Gemini CLI**: `gemini` コマンドがインストール済みの場合
+
+**API サービス（要APIキー）:**
+- **Anthropic API**: 高品質な要約（環境変数 `ANTHROPIC_API_KEY` 必要）
+- **OpenAI API**: 安定した要約（環境変数 `OPENAI_API_KEY` 必要）
+
+**ローカルサービス:**
 - **Ollama**: ローカル実行、無料（要Ollama起動）
+
+**優先順位（auto-detect時）:**
+1. CLIツール（インストール済みなら自動検出、APIキー不要）
+2. API サービス（APIキーが設定されていれば利用）
+3. ローカルサービス（Ollamaが起動していれば利用）
 
 **AI要約の出力例:**
 
@@ -173,7 +184,7 @@ npm run dev -- --max-session 180
 - `minSessionMinutes`: 最小セッション時間
 - `maxSessionMinutes`: 最大セッション時間
 - `defaultLastCommitDuration`: 最後のコミット後の作業時間として加算する時間
-- `aiProvider`: 使用するAIプロバイダー（`claude-code` | `anthropic` | `openai` | `ollama` | `auto`）
+- `aiProvider`: 使用するAIプロバイダー（`claude` | `codex` | `gemini` | `anthropic` | `openai` | `ollama` | `auto`）
 - `apiKeys`: 各AIプロバイダーのAPIキー
 
 ## 作業時間推定のロジック
