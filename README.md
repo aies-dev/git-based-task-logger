@@ -6,6 +6,9 @@ Gitのコミット履歴から作業実績レポートを自動生成するCLI�
 
 ## 特徴
 
+- **AI要約生成**: コミット履歴からAIが作業内容を自動要約（NEW!）
+  - 全体サマリ、タスク別グループ化、セッション要約の3段階
+  - 複数のAIプロバイダー対応（Claude, OpenAI, Ollama等）
 - **作業時間の推定**: コミット間の時間差から作業セッションを自動検出
 - **複数の出力形式**: Markdown、JSON、CSVに対応
 - **柔軟な期間指定**: 今日、昨日、今週、カスタム期間など
@@ -49,6 +52,48 @@ npm run dev -- --days 7
 
 # カスタム期間
 npm run dev -- --from 2025-01-01 --to 2025-01-31
+```
+
+### AI要約機能（NEW!）
+
+```bash
+# AI要約を有効化（自動でプロバイダーを検出）
+npm run dev -- --today --ai-summary
+
+# 特定のAIプロバイダーを指定
+npm run dev -- --ai-summary --ai-provider anthropic
+npm run dev -- --ai-summary --ai-provider openai
+npm run dev -- --ai-summary --ai-provider ollama
+
+# API キーは環境変数で指定
+export ANTHROPIC_API_KEY=sk-ant-...
+export OPENAI_API_KEY=sk-...
+npm run dev -- --ai-summary
+```
+
+**対応AIプロバイダー:**
+- **Claude Code (MCP)**: Claude Code実行時のみ利用可能（APIキー不要）
+- **Anthropic API**: 高品質な要約（要APIキー）
+- **OpenAI API**: 安定した要約（要APIキー）
+- **Ollama**: ローカル実行、無料（要Ollama起動）
+
+**AI要約の出力例:**
+
+```markdown
+## 📊 Overall Summary (AI-Generated)
+今日はGit作業実績レポートツールの開発を行いました。
+プロジェクトの初期セットアップとTypeScript環境構築、
+AI要約機能の実装、複数のAIプロバイダー対応を完了しました。
+
+## 📋 Tasks (AI-Grouped)
+### Git task logger プロジェクトの初期実装
+**Summary:** TypeScript環境のセットアップ、基本機能の実装、
+テストファイルの追加を行いました。
+**Commits:** 4
+
+### バグ修正とコード改善
+**Summary:** Gitコマンドのシェル解釈問題を修正しました。
+**Commits:** 1
 ```
 
 ### 出力形式の指定
@@ -101,6 +146,8 @@ npm run dev -- --max-session 180
 | `--timeout <minutes>` | コミット間タイムアウト（分） | `120` |
 | `--min-session <minutes>` | 最小セッション時間（分） | `5` |
 | `--max-session <minutes>` | 最大セッション時間（分） | `240` |
+| `--ai-summary` | AI要約を生成 | オフ |
+| `--ai-provider <type>` | AIプロバイダー選択 | `auto` |
 
 ## 設定ファイル
 
@@ -111,7 +158,12 @@ npm run dev -- --max-session 180
   "timeoutMinutes": 120,
   "minSessionMinutes": 5,
   "maxSessionMinutes": 240,
-  "defaultLastCommitDuration": 30
+  "defaultLastCommitDuration": 30,
+  "aiProvider": "anthropic",
+  "apiKeys": {
+    "anthropic": "sk-ant-...",
+    "openai": "sk-..."
+  }
 }
 ```
 
@@ -121,6 +173,8 @@ npm run dev -- --max-session 180
 - `minSessionMinutes`: 最小セッション時間
 - `maxSessionMinutes`: 最大セッション時間
 - `defaultLastCommitDuration`: 最後のコミット後の作業時間として加算する時間
+- `aiProvider`: 使用するAIプロバイダー（`claude-code` | `anthropic` | `openai` | `ollama` | `auto`）
+- `apiKeys`: 各AIプロバイダーのAPIキー
 
 ## 作業時間推定のロジック
 
