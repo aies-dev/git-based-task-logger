@@ -26,6 +26,17 @@ export interface WorkSession {
   endTime: Date;
   durationMinutes: number;
   commits: GitCommit[];
+  summary?: string; // AI-generated summary
+}
+
+/**
+ * Task group (automatically grouped related commits)
+ */
+export interface TaskGroup {
+  id: string;
+  title: string;
+  commits: GitCommit[];
+  summary?: string; // AI-generated summary
 }
 
 /**
@@ -43,6 +54,8 @@ export interface WorkReport {
   totalInsertions: number;
   totalDeletions: number;
   commits: GitCommit[];
+  taskGroups?: TaskGroup[]; // AI-grouped tasks
+  overallSummary?: string; // AI-generated overall summary
 }
 
 /**
@@ -62,6 +75,8 @@ export interface CliOptions {
   timeout?: number;
   minSession?: number;
   maxSession?: number;
+  aiSummary?: boolean;
+  aiProvider?: 'claude-code' | 'anthropic' | 'openai' | 'ollama' | 'auto';
 }
 
 /**
@@ -76,6 +91,13 @@ export interface Config {
   maxSessionMinutes: number;
   /** Default duration to add after the last commit (minutes) */
   defaultLastCommitDuration: number;
+  /** AI provider for summary generation */
+  aiProvider?: 'claude-code' | 'anthropic' | 'openai' | 'ollama' | 'auto';
+  /** API keys for AI providers */
+  apiKeys?: {
+    anthropic?: string;
+    openai?: string;
+  };
 }
 
 /**
@@ -84,4 +106,22 @@ export interface Config {
 export interface DateRange {
   from: Date;
   to: Date;
+}
+
+/**
+ * AI Provider interface
+ */
+export interface AIProvider {
+  name: string;
+  isAvailable(): Promise<boolean>;
+  generateSummary(prompt: string, context: string): Promise<string>;
+}
+
+/**
+ * Summary generation options
+ */
+export interface SummaryOptions {
+  includeOverallSummary: boolean;
+  includeSessionSummaries: boolean;
+  includeTaskGroups: boolean;
 }

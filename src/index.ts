@@ -10,6 +10,7 @@ import { formatMarkdown } from './formatters/markdown';
 import { formatJson } from './formatters/json';
 import { formatCsv } from './formatters/csv';
 import { DateRange } from './types';
+import { enhanceReportWithAI } from './ai/summarizer';
 
 const program = new Command();
 
@@ -32,6 +33,8 @@ program
   .option('--timeout <minutes>', 'Commit timeout in minutes', parseInt)
   .option('--min-session <minutes>', 'Minimum session duration in minutes', parseInt)
   .option('--max-session <minutes>', 'Maximum session duration in minutes', parseInt)
+  .option('--ai-summary', 'Generate AI summaries of work (requires AI provider)')
+  .option('--ai-provider <type>', 'AI provider: claude-code, anthropic, openai, ollama, auto', 'auto')
   .action(async (options) => {
     try {
       // Validate repository
@@ -61,7 +64,12 @@ program
       }
 
       // Analyze commits
-      const report = analyzeCommits(commits, config, dateRange);
+      let report = analyzeCommits(commits, config, dateRange);
+
+      // Generate AI summaries if requested
+      if (options.aiSummary) {
+        report = await enhanceReportWithAI(report, config, options.aiProvider);
+      }
 
       // Format output
       let output: string;

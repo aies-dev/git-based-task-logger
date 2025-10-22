@@ -15,6 +15,14 @@ export function formatMarkdown(report: WorkReport): string {
   lines.push(`**Period:** ${formatDate(report.period.from)} - ${formatDate(report.period.to)}`);
   lines.push('');
 
+  // Overall AI Summary
+  if (report.overallSummary) {
+    lines.push('## 📊 Overall Summary (AI-Generated)');
+    lines.push('');
+    lines.push(report.overallSummary);
+    lines.push('');
+  }
+
   // Summary
   lines.push('## Summary');
   lines.push('');
@@ -24,6 +32,30 @@ export function formatMarkdown(report: WorkReport): string {
   lines.push(`- **Lines Added:** ${report.totalInsertions}`);
   lines.push(`- **Lines Deleted:** ${report.totalDeletions}`);
   lines.push('');
+
+  // Task Groups (AI-Generated)
+  if (report.taskGroups && report.taskGroups.length > 0) {
+    lines.push('## 📋 Tasks (AI-Grouped)');
+    lines.push('');
+
+    for (const task of report.taskGroups) {
+      lines.push(`### ${task.title}`);
+      lines.push('');
+
+      if (task.summary) {
+        lines.push(`**Summary:** ${task.summary}`);
+        lines.push('');
+      }
+
+      lines.push(`**Commits:** ${task.commits.length}`);
+      lines.push('');
+
+      for (const commit of task.commits) {
+        lines.push(`- \`${commit.hash.substring(0, 7)}\` ${commit.message}`);
+      }
+      lines.push('');
+    }
+  }
 
   // Sessions
   if (report.sessions.length > 0) {
@@ -38,6 +70,12 @@ export function formatMarkdown(report: WorkReport): string {
       lines.push(`- **Duration:** ${formatDuration(session.durationMinutes)}`);
       lines.push(`- **Commits:** ${session.commits.length}`);
       lines.push('');
+
+      // AI Summary
+      if (session.summary) {
+        lines.push(`**Summary:** ${session.summary}`);
+        lines.push('');
+      }
 
       // Commit list
       lines.push('**Commits:**');
