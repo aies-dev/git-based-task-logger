@@ -34,7 +34,7 @@ program
   .option('--min-session <minutes>', 'Minimum session duration in minutes', parseInt)
   .option('--max-session <minutes>', 'Maximum session duration in minutes', parseInt)
   .option('--ai-summary', 'Generate AI summaries of work (requires AI provider)')
-  .option('--ai-provider <type>', 'AI provider: claude-code, anthropic, openai, ollama, auto', 'auto')
+  .option('--ai-provider <type>', 'AI provider: claude, codex, gemini, anthropic, openai, ollama, auto', 'auto')
   .action(async (options) => {
     try {
       // Validate repository

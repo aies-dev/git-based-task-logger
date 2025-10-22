@@ -1,5 +1,7 @@
 import { WorkReport, WorkSession, TaskGroup, AIProvider, SummaryOptions, Config } from '../types';
-import { ClaudeCodeProvider } from './providers/claude-code';
+import { ClaudeCliProvider } from './providers/claude-cli';
+import { CodexCliProvider } from './providers/codex-cli';
+import { GeminiCliProvider } from './providers/gemini-cli';
 import { AnthropicProvider } from './providers/anthropic';
 import { OpenAIProvider } from './providers/openai';
 import { OllamaProvider } from './providers/ollama';
@@ -14,9 +16,21 @@ export async function selectAIProvider(
 ): Promise<AIProvider | null> {
   const providers: AIProvider[] = [];
 
-  // Add providers based on preference or auto-detect
-  if (preferredProvider === 'claude-code' || preferredProvider === 'auto') {
-    providers.push(new ClaudeCodeProvider());
+  // Priority order for auto-detect:
+  // 1. CLI tools (no API key needed, easy to use)
+  // 2. API services (requires API key)
+  // 3. Local services (Ollama)
+
+  if (preferredProvider === 'claude' || preferredProvider === 'auto') {
+    providers.push(new ClaudeCliProvider());
+  }
+
+  if (preferredProvider === 'codex' || preferredProvider === 'auto') {
+    providers.push(new CodexCliProvider());
+  }
+
+  if (preferredProvider === 'gemini' || preferredProvider === 'auto') {
+    providers.push(new GeminiCliProvider());
   }
 
   if (preferredProvider === 'anthropic' || preferredProvider === 'auto') {

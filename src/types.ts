@@ -76,7 +76,7 @@ export interface CliOptions {
   minSession?: number;
   maxSession?: number;
   aiSummary?: boolean;
-  aiProvider?: 'claude-code' | 'anthropic' | 'openai' | 'ollama' | 'auto';
+  aiProvider?: 'claude' | 'codex' | 'gemini' | 'anthropic' | 'openai' | 'ollama' | 'auto';
 }
 
 /**
@@ -92,7 +92,7 @@ export interface Config {
   /** Default duration to add after the last commit (minutes) */
   defaultLastCommitDuration: number;
   /** AI provider for summary generation */
-  aiProvider?: 'claude-code' | 'anthropic' | 'openai' | 'ollama' | 'auto';
+  aiProvider?: 'claude' | 'codex' | 'gemini' | 'anthropic' | 'openai' | 'ollama' | 'auto';
   /** API keys for AI providers */
   apiKeys?: {
     anthropic?: string;
